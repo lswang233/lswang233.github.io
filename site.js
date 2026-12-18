@@ -1,8 +1,6 @@
 'use strict';
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
-const zh = document.documentElement.lang==='zh-CN';
-const tr = (a,b) => zh ? b : a;
 const menu = $('#menu'), nav = $('#nav');
 function toggle(open) {
   menu.setAttribute('aria-expanded',String(open));
@@ -20,7 +18,6 @@ function updateNav(){
   for (const link of items) {
    if(link.hash==='#'+active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')
   }
-  const target=$('.language');target.hash=active==='about'?'':active;
  }
 }
 window.addEventListener('scroll',updateNav,{passive:true});
@@ -31,7 +28,7 @@ const more=$('#more-news');
 function news(expand) {
   $('#past').classList.toggle('expanded',expand);
   more.setAttribute('aria-expanded',String(expand));
-  more.firstChild.textContent=expand?tr('Show less','收起动态'):tr('Show more','更多动态');
+  more.firstChild.textContent=expand?'Show less':'Show more';
 }
 more.addEventListener('click',()=>news(!$('#past').classList.contains('expanded')));
 const filters=$$('.tab'), q=$('#query'), papers=$$('.entry');
@@ -48,19 +45,11 @@ function filter(){
   if(ok)count++;
  });
  $('#empty').hidden=!!count;
- $('#hits').textContent=tr(count+' matching publications','找到 '+count+' 篇论文');
+ $('#hits').textContent=count+(count===1?' matching publication':' matching publications');
 }
 filters.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.filter;filter()}));
 q.addEventListener('input',()=>{if(mode==='selected'&&q.value.trim())mode='all';filter()});
 $('#clear').addEventListener('click',()=>{q.value='';mode='all';filter();q.focus()});
-const alt=$('.language');
-alt.addEventListener('click',()=>{
- const url=new URL(alt.href);
- if(mode!=='selected')url.searchParams.set('view',mode);
- if(q.value.trim())url.searchParams.set('q',q.value.trim());
- if($('#past').classList.contains('expanded'))url.searchParams.set('news','all');
- alt.href=url.href;
-});
 const params=new URLSearchParams(location.search);
 if(filters.some(b=>b.dataset.filter===params.get('view')))mode=params.get('view');
 if(params.get('q'))q.value=params.get('q');
@@ -73,14 +62,14 @@ function show(p,action){
  const cite=action==='cite';
  picture.hidden=cite;
  citation.hidden=!cite;
- caption.textContent=cite?tr('BibTeX citation','BibTeX 引用'):$('span',p).textContent+' · '+$('.meta span:nth-child(2)',p).textContent;
+ caption.textContent=cite?'BibTeX citation':$('span',p).textContent+' · '+$('.meta span:nth-child(2)',p).textContent;
  if(cite){
    const t=$('template',p).content.textContent;
    $('pre',pop).textContent=t;
    downloadUrl=URL.createObjectURL(new Blob([t+'\n'],{type:'text/plain;charset=utf-8'}));
    const a=$('#save');a.href=downloadUrl;a.download=p.dataset.key+'.bib';
    $('#copy-status').textContent='';
-   $('#copy span').textContent=tr('Copy BibTeX','复制 BibTeX');
+   $('#copy span').textContent='Copy BibTeX';
  }else{
    const img=$('#zoom');img.src=$('img',p).src;img.alt=$('img',p).alt;
    $('p',picture).textContent=$('h3',p).textContent;
@@ -107,6 +96,6 @@ $('#copy').addEventListener('click',async()=>{
   try{ok=document.execCommand('copy')}catch{}
   if(ok)selection.removeAllRanges();
  }
- if(ok)$('#copy span').textContent=tr('Copied','已复制');
- else $('#copy-status').textContent=tr('Citation selected. Press Ctrl+C or ⌘C to copy.','引用已选中，按 Ctrl+C 或 ⌘C 复制。');
+ if(ok)$('#copy span').textContent='Copied';
+ else $('#copy-status').textContent='Citation selected. Press Ctrl+C or ⌘C to copy.';
 });
